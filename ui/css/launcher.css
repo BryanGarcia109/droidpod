@@ -1,0 +1,1226 @@
+/* Pantalla de inicio (launcher) de DroidPod. */
+
+.wallpaper {
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background:
+    radial-gradient(60% 45% at 20% 18%, #ff7eb3 0%, transparent 70%),
+    radial-gradient(55% 40% at 85% 30%, #7a5cff 0%, transparent 70%),
+    radial-gradient(70% 50% at 30% 85%, #00c6ff 0%, transparent 70%),
+    radial-gradient(60% 45% at 90% 90%, #ffb347 0%, transparent 70%),
+    linear-gradient(160deg, #1d2671, #c33764);
+  transition: transform 0.6s var(--spring), filter 0.6s var(--spring);
+}
+
+.screen.dimmed .wallpaper {
+  transform: scale(1.08);
+  filter: blur(18px) brightness(0.7);
+}
+
+/* ------------------------------------------------------------ isla */
+
+/* La barra de estado queda por encima de búsqueda, centro de control y multitarea. */
+.screen > .status-bar {
+  z-index: 70;
+}
+
+.status-bar .pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: width 0.45s var(--spring-bouncy), margin-left 0.45s var(--spring-bouncy), height 0.45s var(--spring-bouncy);
+  cursor: default;
+}
+
+.status-bar .pill button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.35s var(--spring-bouncy), background 0.15s;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.status-bar .pill button:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.status-bar .pill button.close:hover {
+  background: var(--destructive);
+}
+
+.status-bar .pill:hover {
+  width: 150px;
+  margin-left: -75px;
+  height: 36px;
+}
+
+.status-bar .pill:hover button {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.08s;
+}
+
+.status-bar .indicators {
+  cursor: pointer;
+  padding: 6px 2px;
+}
+
+/* ------------------------------------------------------------ páginas */
+
+.springboard {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.55s var(--spring), opacity 0.4s var(--ease-out), filter 0.55s var(--spring);
+}
+
+.screen.dimmed .springboard {
+  transform: scale(0.92);
+  opacity: 0;
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.pages {
+  position: absolute;
+  top: 58px;
+  left: 0;
+  right: 0;
+  bottom: 152px;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.pages::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  padding: 14px 22px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 96px;
+  align-content: start;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  touch-action: none;
+}
+
+.tile .app-icon {
+  transition: transform 0.35s var(--spring-bouncy), filter 0.2s;
+}
+
+.tile:active .app-icon,
+.tile.pressed .app-icon {
+  transform: scale(0.88);
+  filter: brightness(0.75);
+}
+
+.tile .label {
+  max-width: 76px;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.tile.launching .app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.tile.launching .app-icon::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+.tile.running .label::after {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Progreso de instalación: torta que se va llenando, como en iOS. */
+.tile.installing .app-icon {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.tile.installing .progress {
+  position: absolute;
+  top: 0;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+}
+
+.tile.installing .progress::before {
+  content: "";
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: conic-gradient(rgba(255, 255, 255, 0.9) var(--p, 0%), transparent 0);
+  transition: --p 0.3s;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Modo edición: los íconos tiemblan. */
+.editing .tile .app-icon {
+  animation: jiggle 0.28s ease-in-out infinite alternate;
+}
+
+.editing .tile:nth-child(2n) .app-icon {
+  animation-delay: -0.14s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes jiggle {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+
+.tile .remove {
+  position: absolute;
+  top: -7px;
+  left: 2px;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(120, 120, 128, 0.85);
+  backdrop-filter: var(--blur);
+  display: none;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.tile .remove::before {
+  content: "";
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+.editing .tile .remove {
+  display: grid;
+  animation: pop 0.3s var(--spring-bouncy);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.tile.dragging {
+  opacity: 0;
+}
+
+.drag-ghost {
+  position: absolute;
+  z-index: 70;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.15);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.4));
+  transition: transform 0.2s var(--spring-bouncy);
+}
+
+.done-button {
+  position: absolute;
+  top: 54px;
+  right: 18px;
+  z-index: 45;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--glass-light);
+  backdrop-filter: var(--blur);
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.35s var(--spring-bouncy);
+}
+
+.editing .done-button {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------ búsqueda y puntos */
+
+.page-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 120px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+
+.search-pill,
+.dots {
+  grid-area: 1 / 1;
+  transition: opacity 0.25s var(--ease-out), transform 0.35s var(--spring);
+}
+
+.search-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--glass-light);
+  backdrop-filter: var(--blur);
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background 0.2s;
+}
+
+.dots span.active {
+  background: #fff;
+}
+
+.dots span.library {
+  border-radius: 2px;
+  transform: scale(0.85);
+}
+
+.page-nav.scrolling .search-pill {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.page-nav.scrolling .dots {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------ dock */
+
+.dock {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  height: 94px;
+  border-radius: 34px;
+  background: var(--glass-light);
+  backdrop-filter: var(--blur);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  padding: 0 10px;
+}
+
+.dock .tile .label {
+  display: none;
+}
+
+.dock.drop-target {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+/* ------------------------------------------------------------ biblioteca de apps */
+
+.library-page {
+  display: block;
+  padding: 10px 18px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.library-page .lib-search {
+  width: 100%;
+  height: 38px;
+  border: 0;
+  outline: 0;
+  border-radius: 12px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+  color: #fff;
+  background: var(--glass-light);
+  backdrop-filter: var(--blur);
+}
+
+.library-page .lib-search::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.lib-folders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.lib-folder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.lib-folder .box {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  padding: 12px;
+  background: var(--glass-light);
+  backdrop-filter: var(--blur);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lib-folder .box .tile .label {
+  display: none;
+}
+
+.lib-folder .name {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lib-list {
+  margin-top: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--glass-strong);
+  backdrop-filter: var(--blur);
+}
+
+.lib-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 16px;
+}
+
+.lib-list button + button {
+  border-top: 0.5px solid var(--separator);
+}
+
+.lib-list button:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ------------------------------------------------------------ búsqueda (Spotlight) */
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  padding: 64px 16px 0;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(30px) saturate(160%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.spotlight.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.spotlight .field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: var(--glass-light);
+  transform: translateY(-14px);
+  transition: transform 0.45s var(--spring);
+}
+
+.spotlight.open .field {
+  transform: none;
+}
+
+.spotlight input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  color: #fff;
+}
+
+.spotlight input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.spotlight h4 {
+  margin: 22px 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.spotlight .results {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 14px;
+}
+
+.spotlight .results .tile.first .app-icon {
+  outline: 3px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 3px;
+}
+
+.spotlight .empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--label-secondary);
+  font-size: 15px;
+  padding: 30px 0;
+}
+
+/* ------------------------------------------------------------ menú contextual */
+
+.context {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.context.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.context .lifted {
+  position: absolute;
+  transform: scale(1.12);
+  transition: transform 0.4s var(--spring-bouncy);
+}
+
+.context .menu {
+  position: absolute;
+  width: 230px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(40, 40, 42, 0.82);
+  backdrop-filter: var(--blur);
+  transform-origin: top left;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.45s var(--spring-bouncy), opacity 0.2s;
+}
+
+.context.open .menu {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.context .menu button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 16px;
+  font-size: 16px;
+  text-align: left;
+}
+
+.context .menu button + button {
+  border-top: 0.5px solid var(--separator);
+}
+
+.context .menu button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.context .menu button.destructive {
+  color: var(--destructive);
+}
+
+.context .menu svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------ centro de control */
+
+.control-center {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  padding: 70px 26px 0;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(34px) saturate(150%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.control-center.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 74px;
+  gap: 14px;
+  transform: scale(0.9) translateY(-30px);
+  transform-origin: top right;
+  transition: transform 0.5s var(--spring);
+}
+
+.control-center.open .cc-grid {
+  transform: none;
+}
+
+.cc-block {
+  grid-column: span 2;
+  grid-row: span 2;
+  border-radius: 24px;
+  background: rgba(60, 60, 64, 0.55);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-content: center;
+  justify-items: center;
+}
+
+.cc-round {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(120, 120, 128, 0.45);
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.3s var(--spring-bouncy);
+}
+
+.cc-round:active {
+  transform: scale(0.9);
+}
+
+.cc-round.on {
+  background: var(--accent);
+}
+
+.cc-round.on.orange {
+  background: var(--orange);
+}
+
+.cc-round.on.green {
+  background: var(--green);
+}
+
+.cc-round svg,
+.cc-tile svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-media {
+  grid-template-columns: 1fr;
+  justify-items: stretch;
+  align-content: space-between;
+}
+
+.cc-media .title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cc-media .subtitle {
+  font-size: 13px;
+  color: var(--label-secondary);
+}
+
+.cc-media .controls {
+  display: flex;
+  justify-content: space-around;
+}
+
+.cc-media .controls button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.cc-media .controls button:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.cc-media .controls svg {
+  width: 22px;
+  height: 22px;
+  fill: #fff;
+}
+
+.cc-tile {
+  border-radius: 20px;
+  background: rgba(60, 60, 64, 0.55);
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.3s var(--spring-bouncy);
+}
+
+.cc-tile:active {
+  transform: scale(0.94);
+}
+
+.cc-tile.on {
+  background: #fff;
+  color: #000;
+}
+
+.cc-tile.wide {
+  grid-column: span 2;
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 14px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cc-tile.wide small {
+  display: block;
+  font-weight: 400;
+  color: var(--label-secondary);
+}
+
+.cc-tile.on.wide small {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.cc-slider {
+  grid-row: span 2;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(60, 60, 64, 0.55);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.cc-slider .fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--value, 50%);
+  background: #fff;
+}
+
+.cc-slider svg {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  margin-left: -12px;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #8e8e93;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cc-hint {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--label-secondary);
+}
+
+/* ------------------------------------------------------------ multitarea */
+
+.switcher {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(24px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+
+.switcher.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.switcher .cards {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 60px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.switcher .card {
+  flex: none;
+  width: 250px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: scale(0.85);
+  transition: transform 0.5s var(--spring), opacity 0.3s;
+  touch-action: none;
+}
+
+.switcher.open .card {
+  transform: none;
+}
+
+.switcher .card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.switcher .card header .app-icon {
+  --icon-size: 28px;
+}
+
+.switcher .card .shot {
+  aspect-ratio: 390 / 764;
+  max-height: 520px;
+  border-radius: 30px;
+  overflow: hidden;
+  background: #1c1c1e center / cover no-repeat;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.switcher .card .shot .app-icon {
+  --icon-size: 72px;
+}
+
+.switcher .empty {
+  margin: auto;
+  font-size: 15px;
+  color: var(--label-secondary);
+}
+
+/* ------------------------------------------------------------ arranque */
+
+.boot {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  transition: opacity 0.6s var(--ease-out), transform 0.8s var(--spring);
+}
+
+.boot.hidden {
+  opacity: 0;
+  transform: scale(1.1);
+  pointer-events: none;
+}
+
+.boot .logo {
+  width: 92px;
+  height: 92px;
+}
+
+.boot .bar {
+  width: 150px;
+  height: 5px;
+  border-radius: 3px;
+  background: #333;
+  overflow: hidden;
+}
+
+.boot .bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--progress, 30%);
+  border-radius: 3px;
+  background: #fff;
+  transition: width 0.6s var(--ease-out);
+}
+
+.boot.waiting .bar::after {
+  animation: indeterminate 1.4s var(--ease-out) infinite;
+}
+
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+
+.boot .message {
+  max-width: 280px;
+  min-height: 40px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8e8e93;
+}
+
+.boot .start {
+  padding: 12px 26px;
+  border-radius: 14px;
+  background: #fff;
+  color: #000;
+  font-size: 16px;
+  font-weight: 600;
+  transition: transform 0.3s var(--spring-bouncy);
+}
+
+.boot .start:active {
+  transform: scale(0.95);
+}
+
+.boot .start[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------ arrastrar APK */
+
+.drop-hint {
+  position: absolute;
+  inset: 14px;
+  z-index: 85;
+  border-radius: 34px;
+  border: 2px dashed rgba(255, 255, 255, 0.8);
+  background: rgba(10, 132, 255, 0.25);
+  backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.3s var(--spring);
+}
+
+.drop-hint.open {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------ apps dentro del teléfono */
+
+.apps-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.apps-layer .app-view {
+  pointer-events: auto;
+  border-radius: var(--radius-screen);
+  will-change: transform;
+}
+
+.apps-layer .app-view.front {
+  z-index: 1;
+}
+
+/* Detrás de la app, el inicio se aleja un poco, como en iOS. */
+.screen.in-app .springboard {
+  transform: scale(1.06);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.screen.in-app > .home-indicator {
+  visibility: hidden;
+}
+
+/* Con una app abierta, la barra de estado del teléfono toma su color. */
+.screen.in-app > .status-bar {
+  color: var(--status-color, #fff);
+}
+
+/* ------------------------------------------------------------ solo Android (ocultos en iOS) */
+
+.glance,
+.g-search,
+.drawer,
+.launcher-nav,
+.switcher .clear-all {
+  display: none;
+}
+
+/* ------------------------------------------------------------ ajustes de DroidPod */
+
+.prefs {
+  position: absolute;
+  inset: 0;
+  z-index: 72;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+  display: flex;
+  align-items: flex-end;
+}
+
+.prefs.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.prefs .sheet {
+  width: 100%;
+  padding: 18px 18px 40px;
+  border-radius: 28px 28px var(--radius-screen) var(--radius-screen);
+  background: rgba(28, 28, 30, 0.92);
+  backdrop-filter: var(--blur);
+  transform: translateY(100%);
+  transition: transform 0.5s var(--spring);
+}
+
+.prefs.open .sheet {
+  transform: none;
+}
+
+.prefs header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.prefs h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.prefs .done {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.prefs h4 {
+  margin: 18px 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--label-secondary);
+}
+
+.prefs .segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.prefs .segmented button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0 10px;
+  border-radius: 16px;
+  background: rgba(60, 60, 64, 0.55);
+  font-size: 14px;
+  font-weight: 600;
+  outline: 2px solid transparent;
+  transition: outline-color 0.2s, background 0.2s;
+}
+
+.prefs .segmented button.selected {
+  outline-color: var(--accent);
+  background: rgba(10, 132, 255, 0.16);
+}
+
+/* Miniatura de cada estilo: iOS con isla y esquinas grandes; Android con cámara perforada. */
+.prefs .preview {
+  position: relative;
+  width: 46px;
+  height: 84px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  background: linear-gradient(160deg, #1d2671, #c33764);
+}
+
+.prefs .preview.android {
+  border-radius: 8px;
+  background: linear-gradient(160deg, #0f3d3e, #4f8a6b);
+}
+
+.prefs .preview i {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 16px;
+  height: 5px;
+  margin-left: -8px;
+  border-radius: 3px;
+  background: #000;
+}
+
+.prefs .preview.android i {
+  width: 5px;
+  margin-left: -2.5px;
+}
+
+.prefs .options {
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(60, 60, 64, 0.55);
+}
+
+.prefs .options button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 11px 44px 11px 14px;
+  text-align: left;
+}
+
+.prefs .options button + button {
+  border-top: 0.5px solid var(--separator);
+}
+
+.prefs .options b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.prefs .options small {
+  font-size: 12px;
+  color: var(--label-secondary);
+}
+
+.prefs .options button.selected::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 6px;
+  height: 12px;
+  margin-top: -8px;
+  border-right: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.prefs .note {
+  margin: 12px 4px 0;
+  font-size: 12px;
+  color: var(--label-secondary);
+}

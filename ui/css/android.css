@@ -1,0 +1,530 @@
+/* Estilo Android (tipo Pixel): se activa con la clase .skin-android en <html>.
+   Solo reescribe el aspecto; la estructura y la lógica son las mismas que en iOS. */
+
+:root.skin-android {
+  --font: "Google Sans Text", "Google Sans", Roboto, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Google Sans Display", "Google Sans", Roboto, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --radius-screen: 30px;
+  --radius-icon: 50%;
+  --status-height: 36px;
+  --nav-height: 48px;
+  --accent: #a8c7fa;
+  --label-secondary: rgba(227, 227, 232, 0.65);
+  --md-surface: #1e1f24;
+  --md-surface-high: #2b2c31;
+  --md-surface-highest: #36373d;
+  --md-on-accent: #062e6f;
+}
+
+/* ------------------------------------------------------------ barra de estado */
+
+.skin-android .status-bar {
+  height: var(--status-height);
+  padding: 2px 22px 0 26px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.skin-android .status-bar .time {
+  min-width: 0;
+  text-align: left;
+}
+
+/* Cámara perforada; al pasar el mouse se convierte en los controles de la ventana. */
+.skin-android .status-bar .pill:not(:hover) {
+  top: 11px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+}
+
+.skin-android .status-bar .pill:not(:hover) button {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skin-android .status-bar .indicators {
+  gap: 5px;
+}
+
+/* ------------------------------------------------------------ íconos */
+
+.skin-android .app-icon {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Íconos que no son adaptativos: dentro de un círculo blanco, como en Pixel. */
+.skin-android .app-icon:not(.adaptive) img {
+  transform: scale(0.74);
+}
+
+/* ------------------------------------------------------------ vista de la app */
+
+.skin-android .app-view .app-nav .home-indicator {
+  display: none;
+}
+
+.skin-android .app-view .nav-buttons,
+.skin-android .launcher-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 100%;
+  padding: 0 36px;
+}
+
+.skin-android .nav-buttons button,
+.skin-android .launcher-nav button {
+  width: 64px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  transition: background 0.15s;
+}
+
+.skin-android .nav-buttons button:hover,
+.skin-android .launcher-nav button:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.skin-android .nav-buttons button:active,
+.skin-android .launcher-nav button:active {
+  background: rgba(127, 127, 127, 0.32);
+}
+
+.skin-android .nav-buttons svg,
+.skin-android .launcher-nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--indicator-color, rgba(255, 255, 255, 0.85));
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.skin-android .app-view .splash {
+  background: var(--md-surface);
+}
+
+.skin-android .app-view .splash .app-icon {
+  animation: none;
+}
+
+/* El gesto "atrás" de Android: una flecha que asoma desde el borde. */
+.skin-android .app-view .edge-back .chevron {
+  border-radius: 14px;
+  width: 30px;
+  height: 56px;
+  margin-top: -28px;
+  left: -36px;
+  background: rgba(30, 31, 36, 0.92);
+}
+
+/* ------------------------------------------------------------ launcher */
+
+.skin-android .wallpaper {
+  background:
+    radial-gradient(70% 45% at 15% 15%, #3f7d6e 0%, transparent 70%),
+    radial-gradient(55% 40% at 90% 35%, #9fc7a4 0%, transparent 70%),
+    radial-gradient(80% 55% at 40% 95%, #1f5f6b 0%, transparent 70%),
+    linear-gradient(170deg, #0f2a2b, #24453c);
+}
+
+.skin-android .screen.in-app .springboard {
+  transform: scale(0.94);
+  filter: brightness(0.6);
+}
+
+/* "De un vistazo": fecha arriba a la izquierda. */
+.skin-android .glance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: absolute;
+  top: 58px;
+  left: 28px;
+  right: 28px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.skin-android .glance strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.skin-android .glance strong::first-letter {
+  text-transform: uppercase;
+}
+
+.skin-android .glance span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.skin-android .pages {
+  top: 122px;
+  bottom: 206px;
+}
+
+.skin-android .page {
+  padding: 4px 16px 0;
+  grid-auto-rows: 92px;
+}
+
+.skin-android .tile .label {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.skin-android .tile .app-icon {
+  --icon-size: 56px;
+}
+
+.skin-android .library-page,
+.skin-android .dots span.library,
+.skin-android .search-pill {
+  display: none;
+}
+
+.skin-android .page-nav {
+  bottom: 186px;
+}
+
+/* El dock de Pixel no tiene fondo: es una fila de íconos sobre la barra de búsqueda. */
+.skin-android .dock {
+  bottom: 112px;
+  height: 70px;
+  left: 16px;
+  right: 16px;
+  background: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.skin-android .g-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 56px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  background: rgba(240, 244, 242, 0.92);
+  color: #444746;
+  font-size: 15px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.skin-android .g-search .g {
+  width: 22px;
+  height: 22px;
+}
+
+.skin-android .screen > .home-indicator {
+  display: none;
+}
+
+.skin-android .launcher-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav-height);
+  z-index: 46;
+}
+
+.skin-android .screen.in-app > .launcher-nav {
+  visibility: hidden;
+}
+
+/* Edición: sin temblor; los íconos se levantan al arrastrarlos. */
+.skin-android .editing .tile .app-icon {
+  animation: none;
+}
+
+.skin-android .done-button {
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--md-on-accent);
+}
+
+/* ------------------------------------------------------------ cajón de apps */
+
+.skin-android .drawer {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 58;
+  padding: 50px 14px calc(var(--nav-height) + 10px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--md-surface);
+  border-radius: var(--radius-screen);
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.42s var(--spring), opacity 0.25s var(--ease-out);
+}
+
+.skin-android .drawer.open {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.skin-android .drawer-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  margin: 0 6px 16px;
+  padding: 0 18px;
+  border-radius: 26px;
+  background: var(--md-surface-highest);
+  color: var(--label-secondary);
+}
+
+.skin-android .drawer-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: #fff;
+}
+
+.skin-android .drawer-search input::placeholder {
+  color: var(--label-secondary);
+}
+
+.skin-android .drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 92px;
+}
+
+.skin-android .drawer-grid .tile .app-icon {
+  --icon-size: 52px;
+}
+
+.skin-android .drawer-grid .empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--label-secondary);
+}
+
+/* ------------------------------------------------------------ ajustes rápidos (centro de control) */
+
+.skin-android .control-center {
+  padding: 46px 14px 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(20px);
+}
+
+.skin-android .cc-grid {
+  padding: 16px;
+  gap: 10px;
+  grid-auto-rows: 64px;
+  border-radius: 28px;
+  background: var(--md-surface);
+  transform: translateY(-40px);
+  transform-origin: top center;
+}
+
+.skin-android .cc-block {
+  grid-column: span 4;
+  grid-row: span 1;
+  padding: 0;
+  background: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.skin-android .cc-round {
+  width: 100%;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--md-surface-high);
+}
+
+.skin-android .cc-round.on,
+.skin-android .cc-round.on.orange,
+.skin-android .cc-round.on.green,
+.skin-android .cc-tile.on {
+  background: var(--accent);
+  color: var(--md-on-accent);
+}
+
+.skin-android .cc-media {
+  grid-row: span 2;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--md-surface-high);
+  grid-template-columns: 1fr;
+}
+
+.skin-android .cc-tile {
+  border-radius: 20px;
+  background: var(--md-surface-high);
+}
+
+.skin-android .cc-tile.wide small {
+  color: var(--label-secondary);
+}
+
+.skin-android .cc-tile.on.wide small {
+  color: rgba(6, 46, 111, 0.7);
+}
+
+/* Brillo y volumen: barras horizontales. */
+.skin-android .cc-slider {
+  grid-column: span 4;
+  grid-row: span 1;
+  height: 48px;
+  align-self: center;
+  border-radius: 24px;
+  background: var(--md-surface-highest);
+  cursor: ew-resize;
+}
+
+.skin-android .cc-slider .fill {
+  top: 0;
+  bottom: 0;
+  right: auto;
+  width: var(--value, 50%);
+  height: auto;
+  border-radius: 24px;
+  background: var(--accent);
+}
+
+.skin-android .cc-slider svg {
+  left: 14px;
+  top: 12px;
+  bottom: auto;
+  margin: 0;
+  stroke: var(--md-on-accent);
+}
+
+/* ------------------------------------------------------------ recientes */
+
+.skin-android .switcher {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.skin-android .switcher .card header {
+  justify-content: center;
+  font-weight: 500;
+}
+
+.skin-android .switcher .card .shot {
+  border-radius: 24px;
+}
+
+.skin-android .switcher .clear-all {
+  display: block;
+  align-self: center;
+  margin-bottom: calc(var(--nav-height) + 18px);
+  padding: 10px 22px;
+  border-radius: 20px;
+  background: var(--md-surface-highest);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------ menús, avisos y diálogos */
+
+.skin-android .context .menu {
+  border-radius: 16px;
+  background: var(--md-surface-high);
+  backdrop-filter: none;
+}
+
+.skin-android .alert {
+  width: 300px;
+  border-radius: 28px;
+  background: var(--md-surface-high);
+  backdrop-filter: none;
+  text-align: left;
+}
+
+.skin-android .alert .alert-body {
+  padding: 24px 24px 8px;
+}
+
+.skin-android .alert h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 14px;
+}
+
+.skin-android .alert p {
+  font-size: 14px;
+}
+
+.skin-android .alert .alert-actions {
+  border: 0;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 20px;
+}
+
+.skin-android .alert .alert-actions button {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.skin-android .alert .alert-actions button + button {
+  border: 0;
+}
+
+.skin-android .alert .alert-actions button.destructive {
+  color: #f2b8b5;
+}
+
+.skin-android .banner {
+  border-radius: 24px;
+  background: var(--md-surface-high);
+  backdrop-filter: none;
+}
+
+/* Ajustes de DroidPod con aspecto Material. */
+.skin-android .prefs .sheet {
+  background: var(--md-surface);
+  backdrop-filter: none;
+}
+
+.skin-android .prefs .segmented button,
+.skin-android .prefs .options {
+  background: var(--md-surface-high);
+  border-radius: 20px;
+}
+
+.skin-android .prefs .segmented button.selected {
+  background: rgba(168, 199, 250, 0.16);
+}
+
+.skin-android .prefs .done {
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--md-on-accent);
+}

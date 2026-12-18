@@ -1,0 +1,76 @@
+/* Ventana aparte de una app: el marco del teléfono y su animación. */
+
+.screen {
+  background: var(--chrome-top, #000);
+  transform-origin: 50% 100%;
+  transition: transform 0.55s var(--spring), opacity 0.35s var(--ease-out), border-radius 0.4s var(--spring);
+}
+
+/* Al abrir: la app "crece" desde abajo, como al tocar un ícono. */
+.screen.opening {
+  transform: scale(0.35) translateY(30%);
+  opacity: 0;
+  border-radius: 80px;
+}
+
+.screen.closing {
+  transform: scale(0.3) translateY(40%);
+  opacity: 0;
+  border-radius: 90px;
+  transition-duration: 0.35s;
+}
+
+.app-host {
+  position: absolute;
+  inset: 0;
+}
+
+.status-bar .pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: width 0.45s var(--spring-bouncy), margin-left 0.45s var(--spring-bouncy), height 0.45s var(--spring-bouncy);
+}
+
+.status-bar .pill button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.6);
+  background: rgba(255, 255, 255, 0.14);
+  transition: opacity 0.2s, transform 0.35s var(--spring-bouncy), background 0.15s;
+}
+
+.status-bar .pill button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.status-bar .pill button.close:hover {
+  background: var(--destructive);
+}
+
+.status-bar .pill:hover {
+  width: 176px;
+  margin-left: -88px;
+  height: 36px;
+}
+
+.status-bar .pill:hover button {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.08s;
+}
+
+.status-bar .pill svg {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+

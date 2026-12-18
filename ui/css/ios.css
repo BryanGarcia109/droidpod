@@ -1,0 +1,308 @@
+/* Tokens compartidos del lenguaje visual estilo iOS de DroidPod.
+   Sin fuentes ni recursos de Apple: se usa la fuente del sistema. */
+:root {
+  --font: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  --radius-screen: 44px;
+  --radius-icon: 22.5%;
+  --radius-card: 22px;
+  --radius-tile: 18px;
+
+  --label: #fff;
+  --label-secondary: rgba(235, 235, 245, 0.6);
+  --label-dark: #000;
+  --separator: rgba(84, 84, 88, 0.45);
+  --accent: #0a84ff;
+  --destructive: #ff453a;
+  --green: #30d158;
+  --orange: #ff9f0a;
+
+  --glass: rgba(30, 30, 30, 0.38);
+  --glass-light: rgba(255, 255, 255, 0.22);
+  --glass-strong: rgba(28, 28, 30, 0.72);
+  --blur: blur(28px) saturate(180%);
+
+  /* Curvas de animación: resortes aproximados con cubic-bezier. */
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font);
+  color: var(--label);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Pantalla con esquinas redondeadas: es la "forma" de cada ventana. */
+.screen {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-screen);
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+
+/* Barra de estado. */
+.status-bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 30px 0 34px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  z-index: 40;
+  color: var(--status-color, #fff);
+  transition: color 0.3s var(--ease-out);
+}
+
+.status-bar .time {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  min-width: 54px;
+  text-align: center;
+}
+
+.status-bar .pill {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 112px;
+  height: 32px;
+  margin-left: -56px;
+  border-radius: 20px;
+  background: #000;
+  pointer-events: none;
+}
+
+.status-bar .indicators {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-bar svg {
+  display: block;
+  fill: currentColor;
+}
+
+/* Indicador de inicio (la barra inferior). */
+.home-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  z-index: 40;
+  cursor: grab;
+  touch-action: none;
+}
+
+.home-indicator::after {
+  content: "";
+  width: 136px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--indicator-color, rgba(255, 255, 255, 0.85));
+  transition: background 0.3s var(--ease-out), transform 0.25s var(--spring);
+}
+
+.home-indicator:hover::after {
+  transform: scaleX(1.08);
+}
+
+/* Íconos de app con forma de "squircle". */
+.app-icon {
+  position: relative;
+  width: var(--icon-size, 62px);
+  height: var(--icon-size, 62px);
+  border-radius: var(--radius-icon);
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  background: #444;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.app-icon.adaptive img {
+  position: absolute;
+  width: 150%;
+  height: 150%;
+  left: -25%;
+  top: -25%;
+  object-fit: contain;
+}
+
+.app-icon .glyph {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--icon-size, 62px) * 0.44);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Hoja de acciones y alertas. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.backdrop.open {
+  opacity: 1;
+}
+
+.alert {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 270px;
+  transform: translate(-50%, -50%) scale(1.12);
+  opacity: 0;
+  z-index: 90;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(40, 40, 42, 0.82);
+  backdrop-filter: var(--blur);
+  text-align: center;
+  transition: transform 0.35s var(--spring-bouncy), opacity 0.2s var(--ease-out);
+}
+
+.alert.open {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.alert .alert-body {
+  padding: 19px 16px 15px;
+}
+
+.alert h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.alert p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--label-secondary);
+}
+
+.alert .alert-actions {
+  display: flex;
+  border-top: 0.5px solid var(--separator);
+}
+
+.alert .alert-actions button {
+  flex: 1;
+  height: 44px;
+  font-size: 17px;
+  color: var(--accent);
+}
+
+.alert .alert-actions button + button {
+  border-left: 0.5px solid var(--separator);
+}
+
+.alert .alert-actions button.primary {
+  font-weight: 600;
+}
+
+.alert .alert-actions button.destructive {
+  color: var(--destructive);
+}
+
+.alert .alert-actions button:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Aviso tipo "banner" que baja desde arriba. */
+.banner {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  z-index: 95;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(40, 40, 42, 0.78);
+  backdrop-filter: var(--blur);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  transform: translateY(-130%);
+  transition: transform 0.5s var(--spring);
+}
+
+.banner.open {
+  transform: translateY(0);
+}
+
+.banner .app-icon {
+  --icon-size: 38px;
+}
+
+.banner strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.banner span {
+  font-size: 14px;
+  color: var(--label-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

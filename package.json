@@ -1,0 +1,17 @@
+{
+  "name": "droidpod",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Apps de Android en Windows, dentro de un teléfono virtual con aspecto de iOS o de Android.",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "ui": "node scripts/serve-ui.mjs",
+    "fetch-runtime": "node scripts/fetch-runtime.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
